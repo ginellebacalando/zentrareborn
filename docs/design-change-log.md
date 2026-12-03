@@ -1,5 +1,22 @@
 # Design change log
 
+## 3 December 2026 (later) — Privacy policy published, test testimony removed
+
+User task: finish the last four IAS cases. With the user's approval, both changes were made in the
+hosted database:
+
+- **Privacy policy** (ID-252, ID-287, ID-288): version 1 of a `PRIVACY` content item (slug
+  `privacy-policy`) is published with the text in [docs/privacy-policy-draft.md](privacy-policy-draft.md):
+  what ZENTRA collects and does, with general wording where only Zion can decide (retention
+  periods, a named Data Protection Officer). Zion should still review it.
+- **Test testimony** (ID-195): "ANG SUNGIT NUNG MIKE YUAN!" was removed through the dashboard's
+  Remove action as the super administrator (status Deleted, Activity log entry). No testimony is
+  public until real clients submit them.
+- **One h1** (`components/public-content/PublishedPolicyPage.tsx`, `app/rules/page.tsx`): a
+  published policy renders its own title as the page's h1, so the screen-reader titles added
+  earlier today for published privacy and rules content were removed again (the built-in House
+  Rules keep theirs).
+
 ## 3 December 2026 — IAS fix checklist (33 failed test cases)
 
 User task: fix the failed cases in the group's IAS checklist (`IAS-Failed-Fix-Checklist-ZenTra.pdf`,

@@ -23,8 +23,8 @@ export default async function PublishedPolicyPage({
       />
       <section className="relative z-10 w-full bg-[var(--palette-gold-soft)] px-6 py-16 md:py-24">
         {items.length ? (
+          // Each published policy renders its own title as the page's h1 (PolicyBlocksRenderer).
           <div className="mx-auto max-w-5xl space-y-14">
-            <h1 className="sr-only">{title}</h1>
             {items.map((item) => (
               <StructuredContentRenderer
                 key={item.id}

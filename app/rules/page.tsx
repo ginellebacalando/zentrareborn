@@ -14,7 +14,8 @@ export default async function RulesPage() {
 
   return (
     <PublicSubpageShell heroKey="rules">
-      <h1 className="sr-only">House Rules</h1>
+      {/* Published rules render their own title as the page's h1 (PolicyBlocksRenderer); the
+          built-in House Rules (RulesFallback) carry a screen-reader title instead. */}
       <section className="mx-auto w-full max-w-5xl px-6 py-16 md:py-24">
         {items.map((item) => (
           <StructuredContentRenderer
