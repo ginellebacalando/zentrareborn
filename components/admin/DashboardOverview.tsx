@@ -39,6 +39,7 @@ export default function DashboardOverview({
 }) {
   const eventDate = useAdminDate();
   const heldTestimonies = data.heldTestimonies ?? [];
+  const publishedTestimonies = data.publishedTestimonies ?? [];
   const [actingId, setActingId] = useState<string | null>(null);
   const insights = data.dashboardInsights;
 
@@ -115,7 +116,7 @@ export default function DashboardOverview({
             <div className={styles.cardHeading}>
               {/* Target of the Website activity links; focusable so keyboard focus can land here. */}
               <h2 id={TESTIMONY_HOLD_ANCHOR} tabIndex={-1}>
-                Testimonies on hold
+                Testimonies
               </h2>
               <span
                 className={
@@ -221,6 +222,48 @@ export default function DashboardOverview({
                 <ShieldCheck size={16} aria-hidden="true" />
                 Clean testimonies publish automatically; flagged ones wait here for your decision.
               </p>
+            )}
+            {publishedTestimonies.length > 0 && (
+              <section
+                className={styles.testimonyPublished}
+                aria-labelledby="published-testimonies-title"
+              >
+                <h3 id="published-testimonies-title">On the website</h3>
+                <ul className={styles.testimonyPublishedList}>
+                  {publishedTestimonies.map((item) => (
+                    <li className={styles.row} key={item.id}>
+                      <div className={styles.grow}>
+                        <strong>{item.clientName}</strong>
+                        <small>
+                          {item.eventType} · {item.overallRating}/5
+                        </small>
+                        <p className={styles.testimonyPublishedComment}>
+                          &ldquo;{item.comment}&rdquo;
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        icon={<Trash2 aria-hidden="true" />}
+                        disabled={busy || actingId === item.id}
+                        aria-label={`Remove the testimony from ${item.clientName} from the website`}
+                        onClick={() => {
+                          // Destructive actions always ask first.
+                          if (
+                            window.confirm(
+                              `Remove the testimony from ${item.clientName}? It leaves the website for good.`,
+                            )
+                          )
+                            void handleTestimonyDecision(item.id, 'DELETE');
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
           </div>
         </aside>

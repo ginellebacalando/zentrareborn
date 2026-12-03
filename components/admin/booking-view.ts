@@ -124,9 +124,11 @@ export function bookingOffer(
         'APPROVE',
         flagged
           ? 'Clear the suspicious flag first.'
-          : b.totalCents < 1
-            ? 'Set the price with Edit details first.'
-            : null,
+          : b.verification !== 'VERIFIED'
+            ? "Mark the client's contact as verified first."
+            : b.totalCents < 1
+              ? 'Set the price with Edit details first.'
+              : null,
       ),
     };
     if (b.approval === 'PENDING') offer.secondary = decision('REJECT');
@@ -210,10 +212,15 @@ export function nextStep(
     };
   }
   if (b.approval !== 'APPROVED')
-    return {
-      line: 'Waiting for your decision.',
-      help: 'Approving holds the date until the payment deadline and emails the client how to pay. Declining closes the request.',
-    };
+    return b.verification === 'UNREVIEWED'
+      ? {
+          line: "Check the client's phone or email, mark it verified, then decide.",
+          help: 'Approving needs a verified contact: call or message the client, then use Mark as verified beside the phone number. Approving holds the date until the payment deadline and emails the client how to pay. Declining closes the request.',
+        }
+      : {
+          line: 'Waiting for your decision.',
+          help: 'Approving holds the date until the payment deadline and emails the client how to pay. Declining closes the request.',
+        };
   if (waitingProof)
     return {
       line: 'A payment screenshot is waiting. Check it against your records, then verify or reject it.',

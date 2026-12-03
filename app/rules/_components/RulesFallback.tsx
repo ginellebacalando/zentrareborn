@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/shared/Button';
 export default function RulesFallback() {
   return (
     <PublicSubpageShell heroKey="rules">
+      <h1 className="sr-only">House Rules</h1>
       <div className="relative z-10 w-full bg-transparent pb-24">
         <div className="mx-auto max-w-5xl px-6 pt-16 md:pt-20">
           <div className="mb-12 text-center font-serif text-ink">
@@ -33,6 +34,11 @@ export default function RulesFallback() {
               {
                 title: 'Guest safety and supervision',
                 text: 'Keep walkways and exits clear, follow the approved layout, and supervise children around the pool, steps, gardens, and other outdoor areas at all times.',
+              },
+              // The venue's own pool rule (Event Policies, 6) Swimming Pool Use, config/policies.ts).
+              {
+                title: 'Swimming pool use',
+                text: 'Use the pool only during the hours your package includes, and never before 7:00 AM or after 10:00 PM. Children must be supervised by a responsible adult at all times. The venue may suspend pool use for safety reasons or policy violations.',
               },
               {
                 title: 'Program, sound, and event timing',

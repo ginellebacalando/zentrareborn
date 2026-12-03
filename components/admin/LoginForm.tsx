@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { signIn } from 'next-auth/react';
-import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import ZentraWordmark from '@/components/shared/ZentraWordmark';
 import { BRAND } from '@/config/brand';
 import styles from './admin.module.css';
@@ -72,6 +72,7 @@ export default function LoginForm({
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
   const localAccessStarted = useRef(false);
 
   useEffect(() => {
@@ -165,16 +166,30 @@ export default function LoginForm({
             maxLength={255}
           />
         </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={128}
-          />
-        </label>
+        <div className={login.password}>
+          <label htmlFor="admin-password">Password</label>
+          <div className={login.passwordControl}>
+            <input
+              id="admin-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              maxLength={128}
+            />
+            {/* Lets staff check what they typed; it masks again with a second press. */}
+            <button
+              type="button"
+              className={login.reveal}
+              aria-controls="admin-password"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((shown) => !shown)}
+            >
+              {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              <span>{showPassword ? 'Hide' : 'Show'}</span>
+            </button>
+          </div>
+        </div>
         {error && (
           <p className={styles.error} role="alert">
             {error}

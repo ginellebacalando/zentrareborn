@@ -11,33 +11,28 @@ export class CommandCenterError extends Error {
     this.status = status;
   }
 }
+/**
+ * The public view of a published version: what the pages show and nothing from the review
+ * workflow (internal notes, change summaries, schedules or who drafted, approved or published it).
+ */
+const PUBLIC_VERSION_FIELDS = {
+  id: true,
+  versionNumber: true,
+  payload: true,
+  publishedAt: true,
+} as const satisfies Prisma.ContentVersionSelect;
+
 function versionDto(version: {
   id: string;
   versionNumber: number;
-  status: PublicationStatus;
   payload: Prisma.JsonValue;
-  changeSummary: string | null;
-  internalNotes: string | null;
-  publishAt: Date | null;
   publishedAt: Date | null;
-  expiresAt: Date | null;
-  approvedAt: Date | null;
-  approvedBy: string | null;
-  publishedBy: string | null;
-  archivedAt: Date | null;
-  createdBy: string | null;
-  createdAt: Date;
-  updatedAt: Date;
 }) {
   return {
-    ...version,
-    publishAt: version.publishAt?.toISOString() ?? null,
+    id: version.id,
+    versionNumber: version.versionNumber,
+    payload: version.payload,
     publishedAt: version.publishedAt?.toISOString() ?? null,
-    expiresAt: version.expiresAt?.toISOString() ?? null,
-    approvedAt: version.approvedAt?.toISOString() ?? null,
-    archivedAt: version.archivedAt?.toISOString() ?? null,
-    createdAt: version.createdAt.toISOString(),
-    updatedAt: version.updatedAt.toISOString(),
   };
 }
 export async function listPublishedContent(type: ContentType) {
@@ -63,6 +58,7 @@ export async function listPublishedContent(type: ContentType) {
         },
         orderBy: { versionNumber: 'desc' },
         take: 1,
+        select: PUBLIC_VERSION_FIELDS,
       },
     },
     orderBy: [{ displayOrder: 'asc' }, { title: 'asc' }],

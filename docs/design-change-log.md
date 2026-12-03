@@ -1,5 +1,81 @@
 # Design change log
 
+## 3 December 2026 — IAS fix checklist (33 failed test cases)
+
+User task: fix the failed cases in the group's IAS checklist (`IAS-Failed-Fix-Checklist-ZenTra.pdf`,
+18 items). The user chose: stop the home slideshow from moving on its own (not a pause button),
+require a verified contact before staff approve, add a Remove button for published testimonies,
+fill the six category descriptions in the hosted database, and get a privacy policy draft.
+
+- **Inquiries** (`lib/inquiry-service.ts`, `app/contact/_components/InquiryForm.tsx`; ID-236,
+  ID-243, ID-245): a post from another site (no matching `Origin`, or `Sec-Fetch-Site:
+cross-site`) gets 403; a hidden honeypot field refuses automated posts; limits of 5 per network
+  address in 15 minutes (the sign-in limit's table), 3 per email a day and 60 site-wide an hour
+  (429 with a plain message); a name over 180 or a message over 3,000 characters is refused with
+  the limit instead of being cut.
+- **Content API** (`services/public-content/content.service.ts`; ID-430): a published version
+  returns only `id`, `versionNumber`, `payload` and `publishedAt`; internal notes, change
+  summaries and staff ids never leave the database.
+- **CSP** (`proxy.ts`, `lib/content-security-policy.ts`, `app/layout.tsx`, `ThemeScript.tsx`,
+  `ThemeProvider.tsx`, `next.config.ts`, `instrumentation-client.ts`; ID-425): a nonce-based policy
+  on every page (see [architecture](architecture.md), Security headers); API routes get
+  `default-src 'none'`. Every page now renders per request, which the nonce requires.
+- **Approval** (`lib/admin/service.ts`, `components/admin/booking-view.ts`; ID-394): staff can
+  approve only after Mark as verified; Approve shows the reason while locked, and the next step
+  reads "Check the client's phone or email, mark it verified, then decide." The rules' own approvals
+  and walk-ins are unchanged.
+- **Inquiry conversion** (`lib/admin/service.ts`; ID-392): one inquiry, one booking request; a
+  second conversion gets 409 naming the existing booking; the inquiry becomes Answered with a
+  "converted" history entry.
+- **Names and headings** (FAQ, Event Policies, Terms clients; contact and rules pages;
+  `PublishedPolicyPage.tsx`; `CategorizedGallery.tsx`; ID-223, ID-264, ID-284, ID-296, ID-173,
+  ID-222, ID-250, ID-263, ID-273, ID-283): search fields are named ("Search the FAQ"…); each page
+  has one h1 (the visible title on FAQ, Event Policies and Terms; a screen-reader title on Contact
+  and House Rules) and the level below became h2 (same look); the gallery's mobile like buttons are
+  named and only the top card's is reachable.
+- **Home slideshow** (`components/client/HeroSection.tsx`; ID-017): the slides change only from the
+  arrows, dots or a swipe; nothing moves on its own, so WCAG 2.2.2 is met without a pause control.
+  This replaces the 26 November exception (no pause button, auto-advance).
+- **Staff sign-in** (`components/admin/LoginForm.tsx`, `LoginForm.module.css`; ID-362): Show / Hide
+  inside the password field (the label stands on its own, since a button may not sit in a label).
+- **Titles, previews, robots, sitemap** (`config/public-pages.ts`, `lib/page-metadata.ts`, the public
+  pages, `app/robots.ts`, `app/sitemap.ts`, `scripts/check-project-hygiene.mjs`; ID-005, ID-488,
+  ID-489): every public page has its own title, description and Open Graph / X preview;
+  `/robots.txt` disallows the panels, the API and the emailed private links; `/sitemap.xml` lists
+  the 20 public pages. The crawler paths live in `config/` because the client-boundary check
+  rightly bars panel paths from public route files.
+- **House Rules** (`app/rules/_components/RulesFallback.tsx`; ID-268): a "Swimming pool use"
+  guideline from Zion's Event Policies, section 6.
+- **Testimonies** (`lib/admin/service.ts`, `DashboardOverview.tsx`, `admin.module.css`,
+  `types.ts`; ID-195): the dashboard card is now "Testimonies"; under the held ones, "On the
+  website" lists the latest eight published, each with Remove (asks first, Activity log entry).
+- **Hosted database** (ID-079, ID-093, ID-110, ID-124, ID-146, ID-157): with the user's approval
+  the six event categories' "Demo data. Replace with…" descriptions were replaced, through the admin
+  catalog as the super administrator, with each event page's first sentence. `/api/client/
+event-categories` on the live site now shows them.
+- **Privacy policy** (ID-252, ID-287, ID-288): [docs/privacy-policy-draft.md](privacy-policy-draft.md),
+  for Zion's review; not published.
+- **Checks**: `npm run verify` stops at its first step on the untracked OWASP ZAP files in the
+  project root; every step was run with the format check limited to the project's files: format,
+  59 design checks, client boundary, hygiene, types, 194 tests (with new assertions: refused
+  cross-site, honeypot and over-long inquiries; Approve refused before verification; a second
+  conversion refused), lint and the production build. On the production build (`next start`, a copy of the
+  local demo database, headless Edge): 16 public pages at 1440 × 900 and 390 × 844 with no CSP
+  violation, scripts running (Zeni ready), exactly one h1, named controls, no sideways scroll, an
+  og:title and og:image and no shared title; nine admin pages with no violation; the content API
+  returned only the four public fields; robots.txt and sitemap.xml 200; inquiries: other origin and
+  no origin 403, honeypot 400, 181-character name and 3,001-character message 400 with the limit,
+  4th from one email and 6th from one address 429; the slideshow stayed on slide 1 for 10 s and Next
+  moved it; Show / Hide switched the field to text and back; Approve was locked and refused
+  ("Mark the client's contact as verified…"), then worked after Mark as verified; a second
+  conversion got 409 and the inquiry became Answered; Remove took a testimony off the dashboard and
+  the public list (5 → 4).
+- **Not checked**: the live site with these changes (not deployed yet), OWASP ZAP itself (its rule
+  10055 should no longer fire for script-src, form-action or undefined directives; style attributes
+  stay allowed), Safari and Firefox, real phones, a screen reader, 200% text.
+- **For the tracker**: ID-017's wording assumes a rotating slideshow, and ID-268 says "through
+  search" while House Rules has no search box; both may need the group's rewording.
+
 ## 3 December 2026 — Social media links, and Zeni's greeting clears the footer
 
 User task: the Facebook, Instagram and TikTok icons should open Zion's own accounts and work when

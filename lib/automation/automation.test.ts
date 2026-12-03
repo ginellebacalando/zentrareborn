@@ -264,7 +264,21 @@ test(
     const createBooking = async (email: string, daysAhead: number) =>
       ((await adminMutate(bookingRequest(email, daysAhead), owner)) as { id: string }).id;
     const decide = async (id: string, action: string) => {
-      const current = await prisma.adminBooking.findUniqueOrThrow({ where: { id } });
+      let current = await prisma.adminBooking.findUniqueOrThrow({ where: { id } });
+      // Staff approve only a verified contact, so the call is checked first, as in the panel.
+      if (action === 'APPROVE' && current.verification === 'UNREVIEWED') {
+        await adminMutate(
+          {
+            op: 'booking-action',
+            id,
+            revision: current.revision,
+            action: 'VERIFY',
+            reason: 'Verified by phone call.',
+          },
+          owner,
+        );
+        current = await prisma.adminBooking.findUniqueOrThrow({ where: { id } });
+      }
       await adminMutate(
         {
           op: 'booking-action',
@@ -309,20 +323,34 @@ test(
         'public inquiry route enqueues alert and acknowledgement without HTTP',
         async () => {
           const { POST } = await import('../../app/api/client/inquiries/route');
-          const response = await POST(
-            new Request('http://localhost/api/client/inquiries', {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({
-                fullName: 'Maria Santos',
-                email: 'Maria@Example.test',
-                phoneNumber: '09123456789',
-                message: 'We would like to ask about a wedding package in December.',
-                eventInterest: 'Wedding',
-                sourcePage: 'contact_us',
+          const inquiry = {
+            fullName: 'Maria Santos',
+            email: 'Maria@Example.test',
+            phoneNumber: '09123456789',
+            message: 'We would like to ask about a wedding package in December.',
+            eventInterest: 'Wedding',
+            sourcePage: 'contact_us',
+          };
+          const post = (fields: Record<string, unknown>, origin = 'http://localhost') =>
+            POST(
+              new Request('http://localhost/api/client/inquiries', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', origin },
+                body: JSON.stringify(fields),
               }),
-            }),
-          );
+            );
+          // Abuse guards (IAS ID-236, ID-243, ID-245): a post from another site, a filled
+          // honeypot and over-long values are refused and save nothing.
+          assert.equal((await post(inquiry, 'https://elsewhere.test')).status, 403);
+          assert.equal((await post({ ...inquiry, website: 'https://spam.test' })).status, 400);
+          const longName = await post({ ...inquiry, fullName: 'M'.repeat(181) });
+          assert.equal(longName.status, 400);
+          assert.match(((await longName.json()) as { error: string }).error, /180 characters/);
+          const longMessage = await post({ ...inquiry, message: 'M'.repeat(3001) });
+          assert.equal(longMessage.status, 400);
+          assert.match(((await longMessage.json()) as { error: string }).error, /3,000/);
+          assert.equal(await prisma.inquiry.count({ where: { email: 'maria@example.test' } }), 0);
+          const response = await post(inquiry);
           assert.equal(response.status, 201);
           const body = (await response.json()) as Record<string, unknown>;
           assert.deepEqual(Object.keys(body).sort(), ['id', 'inquiryReference', 'message']);

@@ -194,9 +194,9 @@ export default function FAQClient({ faqs }: { faqs: PublicFaq[] }) {
             <span className="mb-6 inline-block text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">
               Got Questions?
             </span>
-            <h2 className="mt-2 font-serif text-4xl text-ink md:text-5xl">
+            <h1 className="mt-2 font-serif text-4xl text-ink md:text-5xl">
               Frequently Asked Questions
-            </h2>
+            </h1>
           </div>
 
           {/* Search Bar */}
@@ -205,9 +205,13 @@ export default function FAQClient({ faqs }: { faqs: PublicFaq[] }) {
             style={{ animation: 'fadeInUp 0.8s ease-out 0.2s both' }}
           >
             <label className="relative flex-1">
-              <Search className="pointer-events-none absolute left-6 top-3.5 h-5 w-5 text-ink/50" />
+              <Search
+                className="pointer-events-none absolute left-6 top-3.5 h-5 w-5 text-ink/50"
+                aria-hidden="true"
+              />
               <input
                 type="text"
+                aria-label="Search the FAQ"
                 placeholder="Search for an answer or topic..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -250,12 +254,12 @@ export default function FAQClient({ faqs }: { faqs: PublicFaq[] }) {
                       {String(groupIndex + 1).padStart(2, '0')}
                     </span>
                     <span aria-hidden="true" className="h-px w-10 bg-zion-accent/50" />
-                    <h3
+                    <h2
                       id={`${group.id}-heading`}
                       className="font-serif text-2xl font-semibold tracking-wide text-ink md:text-3xl"
                     >
                       {group.title}
-                    </h3>
+                    </h2>
                   </div>
 
                   <div className="flex w-full flex-col gap-5">
@@ -332,9 +336,9 @@ export default function FAQClient({ faqs }: { faqs: PublicFaq[] }) {
         >
           {/* Quick Contact Card */}
           <section className="group relative overflow-hidden rounded-[2rem] border border-zion-accent/20 bg-surface p-9 shadow-[0_8px_30px_color-mix(in_srgb,var(--palette-night)_4%,transparent)] transition-all duration-500 hover:-translate-y-0.5">
-            <h3 className="relative z-10 mb-4 font-serif text-2xl font-bold text-ink transition-colors group-hover:text-accent-ink">
+            <h2 className="relative z-10 mb-4 font-serif text-2xl font-bold text-ink transition-colors group-hover:text-accent-ink">
               Need Help?
-            </h3>
+            </h2>
             <p className="relative z-10 mb-8 font-serif leading-relaxed text-muted">
               Planning &amp; coordination → Head Coordinator / Group Chat. Payments, pricing &amp;
               SOA → Sir Tim Soriano / Zion FB Page.
@@ -354,9 +358,9 @@ export default function FAQClient({ faqs }: { faqs: PublicFaq[] }) {
 
           {/* Info Card */}
           <section className="group relative overflow-hidden rounded-[2rem] border border-zion-accent/20 bg-surface p-9 shadow-[0_8px_30px_color-mix(in_srgb,var(--palette-night)_4%,transparent)] transition-all duration-500 hover:-translate-y-0.5">
-            <h3 className="relative z-10 mb-4 font-serif text-2xl font-bold text-ink transition-colors group-hover:text-accent-ink">
+            <h2 className="relative z-10 mb-4 font-serif text-2xl font-bold text-ink transition-colors group-hover:text-accent-ink">
               Venue Viewings
-            </h3>
+            </h2>
             <p className="relative z-10 mb-8 font-serif leading-relaxed text-muted">
               We highly encourage ocular visits so you can experience the elegance of Zion Events
               Place in person.

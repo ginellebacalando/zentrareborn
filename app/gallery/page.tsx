@@ -1,6 +1,9 @@
 import PublicSubpageShell from '@/components/client/PublicSubpageShell';
 import CategorizedGallery from '@/components/client/CategorizedGallery';
 import { GALLERY_CATEGORY_SLUGS, type GalleryCategorySlug } from '@/config/event-photos';
+import { publicPageMetadata } from '@/lib/page-metadata';
+
+export const metadata = publicPageMetadata('gallery');
 
 /** ?category=weddings (and the other slugs in config/event-photos.ts) opens that category. */
 export default async function GalleryPage({

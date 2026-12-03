@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { BRAND } from '@/config/brand';
 import type { BookingPaymentMethod } from '@/config/booking';
 import type { BookingStepRules } from '@/components/client/BookingSteps';
 import { readBookingRules, readBookingWindow } from '@/lib/admin/preferences';
@@ -18,12 +17,9 @@ import type {
   BookingCategory,
   BookingPackage,
 } from './_components/booking-types';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
-export const metadata: Metadata = {
-  title: `Book your event | ${BRAND.wordmark}`,
-  description:
-    'Send a booking request to Zion Events Place: choose your event, date and package, and our team will confirm the details with you.',
-};
+export const metadata: Metadata = publicPageMetadata('booking');
 
 /** Only local files and the image hosts allowed in next.config.ts reach next/image. */
 function bookingImage(value: string | null) {

@@ -11,6 +11,9 @@ import AnimatedDivider from '@/components/shared/AnimatedDivider';
 import PublishedManagedContentSection from '@/components/public-content/PublishedManagedContentSection';
 import { publicPageHeroes } from '@/config/public-page-heroes';
 import { ButtonLink } from '@/components/shared/Button';
+import { publicPageMetadata } from '@/lib/page-metadata';
+
+export const metadata = publicPageMetadata('about');
 
 /** Concrete reasons to choose Zion, worded from the venue's published FAQ and Zeni's venue topic. */
 const VENUE_FACTS = [

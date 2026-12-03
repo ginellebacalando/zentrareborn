@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
-import { BRAND } from '@/config/brand';
-import { eventPackagePages, type EventPackageMediaKey } from '@/config/event-package-pages';
+import type { EventPackageMediaKey } from '@/config/event-package-pages';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
-/** The title and description search engines and link previews show for an event page. */
+/** An event page's title, description and link preview with its first header photo. */
 export function eventPageMetadata(eventType: EventPackageMediaKey): Metadata {
-  const page = eventPackagePages[eventType];
-  return {
-    title: `${page.heroEyebrow} | ${BRAND.wordmark}`,
-    description: page.heroSubtitle,
-  };
+  return publicPageMetadata(eventType);
 }

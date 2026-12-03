@@ -166,17 +166,19 @@ test(
           },
           actor,
         )) as { id: string };
-        const b = await prisma.adminBooking.findUniqueOrThrow({ where: { id: created.id } });
-        await adminMutate(
-          {
-            op: 'booking-action',
-            id: b.id,
-            revision: b.revision,
-            action: 'APPROVE',
-            reason: 'Checked the request details.',
-          },
-          actor,
-        );
+        for (const action of ['VERIFY', 'APPROVE']) {
+          const b = await prisma.adminBooking.findUniqueOrThrow({ where: { id: created.id } });
+          await adminMutate(
+            {
+              op: 'booking-action',
+              id: b.id,
+              revision: b.revision,
+              action,
+              reason: 'Checked the request details.',
+            },
+            actor,
+          );
+        }
         return created.id;
       };
       // Before any GCash or bank account is set up, the page shows cash only, and the emails link

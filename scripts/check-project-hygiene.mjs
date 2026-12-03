@@ -62,8 +62,16 @@ const routeFileNames = new Set([
   'template.tsx',
 ]);
 // favicon.ico, icon.svg and apple-icon.png are Next.js app icon file conventions (app-icons.md);
-// they are built by scripts/build-app-icons.mjs.
-const rootAppFiles = new Set(['favicon.ico', 'icon.svg', 'apple-icon.png', 'globals.css']);
+// they are built by scripts/build-app-icons.mjs. robots.ts and sitemap.ts are the metadata file
+// conventions for /robots.txt and /sitemap.xml (robots.md, sitemap.md).
+const rootAppFiles = new Set([
+  'favicon.ico',
+  'icon.svg',
+  'apple-icon.png',
+  'globals.css',
+  'robots.ts',
+  'sitemap.ts',
+]);
 
 function inspectAppDirectory(directory, relativeParts = []) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {

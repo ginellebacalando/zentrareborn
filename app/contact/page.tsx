@@ -8,12 +8,16 @@ import SocialLinks from '@/components/layout/SocialLinks';
 import { BRAND } from '@/config/brand';
 import InquiryForm from './_components/InquiryForm';
 import PublishedManagedContentSection from '@/components/public-content/PublishedManagedContentSection';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
 export const dynamic = 'force-dynamic';
+export const metadata = publicPageMetadata('contact');
 
 export default function ContactPage() {
   return (
     <PublicSubpageShell heroKey="contact">
+      {/* The page's name for screen readers and outlines; the cards and form carry the visible titles. */}
+      <h1 className="sr-only">Contact Zion Events Place</h1>
       <PublishedManagedContentSection type="CONTACT" label="Published Zion contact information" />
 
       <div className="w-full relative z-10 bg-transparent pt-12 pb-24">

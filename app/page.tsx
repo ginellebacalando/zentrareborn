@@ -6,6 +6,9 @@ import ReviewsSection from '@/components/home/ReviewsSection';
 import FaqSection from '@/components/home/FaqSection';
 import ContactSection from '@/components/home/ContactSection';
 import FadeIn from '@/components/shared/FadeIn';
+import { publicPageMetadata } from '@/lib/page-metadata';
+
+export const metadata = publicPageMetadata('home');
 
 /** Home, in the order of the team's Figma home frame. */
 export default function Home() {

@@ -6,6 +6,9 @@ import { prisma } from '@/lib/prisma';
 import { getClientFeatureAvailability } from '@/lib/system-settings';
 import FAQClient from './_components/FAQClient';
 import { publishedVisitorFaqs } from '@/services/chatbot/sources';
+import { publicPageMetadata } from '@/lib/page-metadata';
+
+export const metadata = publicPageMetadata('faq');
 
 export default async function FAQPage() {
   await connection();

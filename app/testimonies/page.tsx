@@ -3,12 +3,9 @@ import { connection } from 'next/server';
 import ClientFeatureUnavailable from '@/components/client/ClientFeatureUnavailable';
 import { getClientFeatureAvailability } from '@/lib/system-settings';
 import TestimoniesClient from './_components/TestimoniesClient';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
-export const metadata: Metadata = {
-  title: 'Client Testimonies | Zion Events Place',
-  description:
-    'Read real experiences from clients who celebrated their special events with Zion Events Place.',
-};
+export const metadata: Metadata = publicPageMetadata('testimonies');
 
 export default async function TestimoniesPage() {
   await connection();

@@ -24,6 +24,23 @@ The legacy public Smart Assistant, online booking, calendar intake, and payment/
 
 Zeni never creates, changes or cancels a booking itself: a new-booking intent becomes a pre-filled link to the booking page (`app/booking/_components/bookingPrefill.ts`), a visit request opens the visit page on the date being discussed (`/visit`, [ocular visits](visits.md)), and reschedule or cancellation requests go to staff through the standard inquiry hand-off. Optional LLM phrasing (Gemini) only rewords answers grounded in published sources, after personal details are redacted. The booking page's date picker reads booked and inquired dates (dates only) from `/api/client/availability` (`lib/public-availability.ts`); staff confirmation still rechecks every conflict. Notifications use the built-in outbox in `lib/automation/` (see [automation](automation.md)); no online payment collection, settlement claim or public admin-booking mutation is implied. Anonymous receptionist state/session identity remains separate from administrator/developer accounts and privileges. `npm run test` enforces retired-route boundaries and verifies chatbot, admin and developer behavior in isolated PostgreSQL databases.
 
+## Security headers, crawlers and link previews
+
+- **Content-Security-Policy** (3 December 2026, IAS ID-425): `proxy.ts` gives every page request a
+  fresh nonce and the policy from `lib/content-security-policy.ts`: scripts only from this site with
+  the nonce (`'strict-dynamic'`), style elements with the nonce, style attributes allowed (React,
+  next/image and the motion library write them), and every other source named (images from this
+  site, Supabase Storage and Unsplash; the Google Maps embed; forms post to this site only; no
+  framing). The root layout reads the nonce for the inline theme script and the motion library, so
+  every page renders per request. API routes get a strict policy of their own in `next.config.ts`
+  (`default-src 'none'`). `instrumentation-client.ts` sets Zod's `jitless` before any page code, so
+  Zod never tries `Function()` under the policy.
+- **Crawlers**: `app/robots.ts` keeps crawlers out of the panels, the API and the private emailed
+  links (`CRAWLER_PRIVATE_PATHS`); `app/sitemap.ts` lists only the public pages.
+- **Titles and previews**: `config/public-pages.ts` gives each public page its own title,
+  description and Open Graph / X preview image, applied with `publicPageMetadata()` from
+  `lib/page-metadata.ts`; the root layout's `metadataBase` resolves them to the site's address.
+
 ## Built-in automation
 
 Email automation is part of the application; no external workflow service is involved. Server-only modules in `lib/automation/` write every notification to the durable outbox (`zion_admin_outbox`, extended by `prisma/automation.sql`) inside the transaction of the business change, then deliver it through Gmail SMTP with Nodemailer. Delivery is attempted right after the response with `after()`, by the bearer-protected scheduled route `app/api/cron/automation/` (Vercel Cron or Supabase `pg_cron`), by `npm run automation:run`, and from the admin Automation page (`/admin/automation`). Reminders and the daily staff digest are prepared idempotently by the scheduled run. See [the automation guide](automation.md).

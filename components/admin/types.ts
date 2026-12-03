@@ -130,6 +130,15 @@ export type HeldTestimony = {
   flagReasons: string[];
   submittedAt: string;
 };
+/** A testimony already on the website, which staff can still remove. */
+export type PublishedTestimony = {
+  id: string;
+  clientName: string;
+  eventType: string;
+  overallRating: number;
+  comment: string;
+  submittedAt: string;
+};
 export type Notice = {
   id: string;
   event: string;
@@ -179,6 +188,7 @@ export type AdminData = {
   upcoming?: Booking[];
   inquiries?: Inquiry[];
   heldTestimonies?: HeldTestimony[];
+  publishedTestimonies?: PublishedTestimony[];
   outbox?: Notice[] | { status: string; _count: number }[];
   logs?: Log[];
   /** Built-in automation jobs; the API keeps the earlier field names. */

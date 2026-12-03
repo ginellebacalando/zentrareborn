@@ -103,6 +103,29 @@ async function audit(
     },
   });
 }
+
+/**
+ * The reference of the booking request already made from this inquiry, or null. The link is the
+ * creation audit entry's `sourceInquiryId`, the same record the reports use for conversion.
+ */
+async function bookingFromInquiry(tx: Tx, inquiryId: string) {
+  const link = await tx.auditLog.findFirst({
+    where: {
+      source: 'zion-admin',
+      module: 'Bookings',
+      action: 'CREATE',
+      metadata: { path: ['sourceInquiryId'], equals: inquiryId },
+    },
+    orderBy: { timestamp: 'asc' },
+    select: { metadata: true },
+  });
+  if (!link) return null;
+  const bookingId = z.object({ bookingId: z.string() }).safeParse(link.metadata).data?.bookingId;
+  const booking = bookingId
+    ? await tx.adminBooking.findUnique({ where: { id: bookingId }, select: { reference: true } })
+    : null;
+  return booking?.reference ?? 'an earlier request';
+}
 /**
  * How a booking decision changes its event in the staff calendars: pending from the request,
  * confirmed with the reservation, removed when declined or cancelled, and pending again when a
@@ -664,6 +687,7 @@ export async function adminRead(section: string, params: URLSearchParams, actor:
       outbox,
       inquiries,
       heldTestimonies,
+      publishedTestimonies,
       p,
       dashboardInsights,
       dashboardKpis,
@@ -720,6 +744,21 @@ export async function adminRead(section: string, params: URLSearchParams, actor:
           submittedAt: true,
         },
       }),
+      // The latest published ones, so staff can take down one that should not be public.
+      prisma.testimony.findMany({
+        where: { status: TestimonyStatus.APPROVED, deletedAt: null },
+        orderBy: { submittedAt: 'desc' },
+        take: 8,
+        select: {
+          id: true,
+          clientName: true,
+          nickname: true,
+          eventType: true,
+          overallRating: true,
+          comment: true,
+          submittedAt: true,
+        },
+      }),
       policy(),
       readDashboardInsights(),
       readDashboardKpis(),
@@ -743,6 +782,14 @@ export async function adminRead(section: string, params: URLSearchParams, actor:
         photoUrl: item.photoUrl,
         status: item.status,
         flagReasons: parseRedFlagReasons(item.hiddenBy),
+        submittedAt: item.submittedAt.toISOString(),
+      })),
+      publishedTestimonies: publishedTestimonies.map((item) => ({
+        id: item.id,
+        clientName: item.nickname || item.clientName,
+        eventType: item.eventType,
+        overallRating: item.overallRating,
+        comment: item.comment,
         submittedAt: item.submittedAt.toISOString(),
       })),
       policyReviewed: p.reviewed,
@@ -926,16 +973,27 @@ export async function adminMutate(raw: unknown, actor: AdminActor) {
         'Use the reviewed venue payment policy. Change it in Settings if needed.',
       );
     return prisma.$transaction(async (tx) => {
+      // The row lock makes a second conversion of the same inquiry wait for the first one.
+      if (input.sourceInquiryId)
+        await tx.$queryRaw`SELECT id FROM inquiries WHERE id = ${input.sourceInquiryId} FOR UPDATE`;
       const sourceInquiry = input.sourceInquiryId
         ? await tx.inquiry.findUnique({
             where: { id: input.sourceInquiryId },
-            select: { id: true, submittedAt: true },
+            select: { id: true, inquiryReference: true, submittedAt: true, answeredAt: true },
           })
         : null;
       if (input.sourceInquiryId && !sourceInquiry)
         throw new AdminError('Source inquiry not found.', 404);
       if (sourceInquiry && sourceInquiry.submittedAt > new Date())
         throw new AdminError('A future-dated inquiry cannot be linked to this request.');
+      if (sourceInquiry) {
+        const converted = await bookingFromInquiry(tx, sourceInquiry.id);
+        if (converted)
+          throw new AdminError(
+            `Inquiry ${sourceInquiry.inquiryReference} already became booking request ${converted}. Open that booking instead.`,
+            409,
+          );
+      }
       const { startsAt, endsAt, ...fields } = input.booking;
       const b = await tx.adminBooking.create({
         data: {
@@ -957,6 +1015,22 @@ export async function adminMutate(raw: unknown, actor: AdminActor) {
         'CREATE',
         { bookingId: b.id, sourceInquiryId: sourceInquiry?.id ?? null },
       );
+      // The inquiry has its answer now: it leaves the "needs a response" count and its history
+      // names the booking.
+      if (sourceInquiry) {
+        await tx.inquiry.updateMany({
+          where: { id: sourceInquiry.id, status: { in: ['NEW', 'PENDING_RESPONSE'] } },
+          data: { status: 'ANSWERED', answeredAt: sourceInquiry.answeredAt ?? new Date() },
+        });
+        await tx.inquiryActivity.create({
+          data: {
+            inquiryId: sourceInquiry.id,
+            action: 'converted',
+            description: `Became booking request ${b.reference}.`,
+            performedBy: actor.fullName || actor.username,
+          },
+        });
+      }
       // Like a website request, it appears in the staff calendars as a pending event.
       await queue(tx, b, 'REQUEST_RECEIVED', { staffCalendar: 'PENDING' });
       return { id: b.id };
@@ -1084,6 +1158,12 @@ export async function adminMutate(raw: unknown, actor: AdminActor) {
         if (b.verification === 'FLAGGED')
           throw new AdminError(
             'This request is flagged as suspicious. Verify the client contact to clear the flag before approving.',
+          );
+        // A person approves only a client whose phone or email was checked; the booking rules
+        // approve regular website requests on their own (docs/booking-automation.md).
+        if (b.verification !== 'VERIFIED')
+          throw new AdminError(
+            "Mark the client's contact as verified before approving this request.",
           );
         if (b.totalCents < 1)
           throw new AdminError('Set the price with Edit details before approving this request.');
@@ -1643,11 +1723,12 @@ export async function adminMutate(raw: unknown, actor: AdminActor) {
         nickname: true,
         eventType: true,
         photoPath: true,
+        status: true,
         deletedAt: true,
       },
     });
     if (!existing || existing.deletedAt) {
-      throw new AdminError('Held testimony not found.', 404);
+      throw new AdminError('Testimony not found.', 404);
     }
 
     const actorName = actor.fullName || actor.username;
@@ -1693,7 +1774,9 @@ export async function adminMutate(raw: unknown, actor: AdminActor) {
         tx,
         actor,
         'Testimonies',
-        `Deleted red-flagged testimony from ${displayName} (${existing.eventType}).`,
+        existing.status === TestimonyStatus.APPROVED
+          ? `Removed the published testimony from ${displayName} (${existing.eventType}).`
+          : `Deleted red-flagged testimony from ${displayName} (${existing.eventType}).`,
         'REJECTION',
         { testimonyId: existing.id, action: 'DELETE' },
       );

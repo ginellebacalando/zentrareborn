@@ -74,7 +74,8 @@ function applyDocumentTheme(theme: Theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+/** `nonce` is the page's CSP nonce (proxy.ts), for the style tags the motion library adds. */
+export function ThemeProvider({ children, nonce }: { children: React.ReactNode; nonce?: string }) {
   const theme = useSyncExternalStore(subscribeToTheme, getStoredTheme, getServerTheme);
 
   // The <head> script (theme-script.ts) set the class before the first paint. This keeps it in
@@ -131,7 +132,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <MotionConfig reducedMotion="user" nonce={nonce}>
+        {children}
+      </MotionConfig>
     </ThemeContext.Provider>
   );
 }

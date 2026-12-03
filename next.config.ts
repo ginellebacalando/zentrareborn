@@ -1,10 +1,9 @@
 import type { NextConfig } from 'next';
+import { API_CONTENT_SECURITY_POLICY } from './lib/content-security-policy';
 
+// Pages get their Content-Security-Policy with a per-request nonce from proxy.ts; a second,
+// looser policy here would only weaken what scanners and browsers report.
 const securityHeaders = [
-  {
-    key: 'Content-Security-Policy',
-    value: "base-uri 'self'; frame-ancestors 'none'; object-src 'none'",
-  },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -69,6 +68,10 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: securityHeaders,
+      },
+      {
+        source: '/api/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: API_CONTENT_SECURITY_POLICY }],
       },
       ...['/developer/:path*', '/api/developer/:path*'].map((source) => ({
         source,

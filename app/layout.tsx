@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import './globals.css';
@@ -8,6 +9,7 @@ import GlobalBackground from '@/components/layout/GlobalBackground';
 import GlobalHeader from '@/components/layout/GlobalHeader';
 import Footer from '@/components/layout/Footer';
 import { BRAND } from '@/config/brand';
+import { siteUrl } from '@/lib/page-metadata';
 import { ThemeProvider } from './_providers/ThemeProvider';
 import ThemeScript from './_providers/ThemeScript';
 import PanelChrome from '@/components/layout/PanelChrome';
@@ -26,6 +28,8 @@ const hasLicensedFonts = existsSync(
 );
 
 export const metadata: Metadata = {
+  // Resolves the pages' relative preview images and canonical links (lib/page-metadata.ts).
+  metadataBase: new URL(siteUrl()),
   title: BRAND.siteTitle,
   description: BRAND.tagline,
 };
@@ -41,11 +45,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The page's nonce from proxy.ts, for the inline theme script and the motion library's styles.
+  // Reading it renders every page per request, which a nonce-based policy needs.
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
   return (
     <html
       lang="en"
@@ -55,7 +63,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <ThemeScript />
+        <ThemeScript nonce={nonce} />
         {hasLicensedFonts ? (
           // Local preview of trial / personal-use fonts; deliberately outside the bundle and Git.
           // eslint-disable-next-line @next/next/no-css-tags
@@ -63,7 +71,7 @@ export default function RootLayout({
         ) : null}
       </head>
       <body className="flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <SkipLink />
           <PanelChrome>
             <GlobalBackground />

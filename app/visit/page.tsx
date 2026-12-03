@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { BRAND } from '@/config/brand';
 import { errorMetadata } from '@/lib/audit';
 import { getPublicEventCategories, getPublicPackageBySlug } from '@/lib/services-packages';
 import { getClientFeatureAvailability } from '@/lib/system-settings';
@@ -8,12 +7,9 @@ import { manilaDateKey, type VisitDay } from '@/lib/visit-rules';
 import { VISIT_FIELD_LIMITS } from '@/lib/visit-types';
 import { readPublicVisitDays } from '@/services/visits';
 import VisitScheduler, { type VisitInitialDetails } from './_components/VisitScheduler';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
-export const metadata: Metadata = {
-  title: `Schedule an ocular visit | ${BRAND.wordmark}`,
-  description:
-    'Choose a day and time to see Zion Events Place in person. You get a confirmation email with a calendar invitation right away.',
-};
+export const metadata: Metadata = publicPageMetadata('visit');
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 /** A catalog guest tier ("zion-essential-100"), as the event pages link it. */

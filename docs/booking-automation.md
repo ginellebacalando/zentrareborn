@@ -23,7 +23,7 @@ links), `lib/payment-proof-file.ts` (file checks), `lib/admin/payment-proofs.ts`
 | -------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Booking page            | Client                           | The page already refuses past dates, taken dates, hours outside 08:00–23:30 and too many guests.                                                                                                                                                                                                                                                |
 | 2. Approval                | **System**, or staff for reviews | An ordinary request is approved at once and **holds its date** until the payment deadline (approval `APPROVED`, `holdExpiresAt` set). The client gets "Your date is on hold" with the amount, the deadline and a link to their payment page; staff get "New booking waiting for payment" and a [Pending] calendar event.                        |
-| 3. Review (only if needed) | Staff                            | A request goes to **Under review** when it is a custom proposal (no price yet), its package has no reservation fee, the policy needs no payment, the policy is not reviewed yet, or it has more guests than the Settings limit. **Approve request** holds the date; **Reject request** closes it.                                               |
+| 3. Review (only if needed) | Staff                            | A request goes to **Under review** when it is a custom proposal (no price yet), its package has no reservation fee, the policy needs no payment, the policy is not reviewed yet, or it has more guests than the Settings limit. After **Mark as verified**, **Approve request** holds the date; **Reject request** closes it.                   |
 | 4. Payment                 | Client, then staff               | The client pays cash at the venue, or pays by GCash or bank transfer and sends the screenshot on their payment page. Staff record cash in **Payments received**, or check the screenshot against Zion's own records and press **Verify payment**. When the payments reach the confirmation rule, the booking is **confirmed in the same step**. |
 | 5. Missed deadline         | **System**                       | Every scheduled run (every 10 minutes) releases holds whose deadline passed **without any payment** and with **no screenshot waiting for review**: the booking is cancelled with the reason, the client gets "Payment deadline passed" and the staff calendar event is removed. A partly paid hold is left to staff.                            |
 | 6. Reminder                | **System**                       | One reminder a day before the deadline, with the payment page link, skipped when the client heard about the deadline within the last 12 hours or a screenshot is waiting for review.                                                                                                                                                            |
@@ -33,8 +33,11 @@ links), `lib/payment-proof-file.ts` (file checks), `lib/admin/payment-proofs.ts`
 Staff can still **Extend payment deadline** (a new deadline from now, never after the event
 starts), **Cancel booking**, **Flag as suspicious** (a flagged request cannot be approved or
 confirmed until **Clear flag**), edit a requested booking, and press **Confirm** for a booking that
-needs no payment. Contact verification is no longer required: receiving the payment is what
-secures a date.
+needs no payment. A person approves only a verified client (IAS ID-394, 3 December 2026): on a
+request under review, **Approve** stays unavailable, with the reason shown, until a staff member
+checks the phone or email with the client and presses **Mark as verified** beside the phone number.
+Requests the rules approve on their own and walk-ins (met in person at the Front desk) need no
+extra step. Receiving the payment is still what secures a date.
 
 The Bookings tabs follow the plan: **Under review** (`request`), **Waiting for payment**
 (`pending`), **Confirmed** (`confirmed`, including completed events) and **Cancelled**

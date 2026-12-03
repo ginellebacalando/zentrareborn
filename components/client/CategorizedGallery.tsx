@@ -287,12 +287,16 @@ const SwipeCard = ({
           </div>
         </div>
 
-        {/* Heart Button */}
+        {/* Heart Button: named like the desktop grid's; only the top card's button is reachable. */}
         <button
+          type="button"
           onClick={(e) => onToggleLike(e, img.src)}
-          className={`focus:outline-none transition-transform hover:scale-110 active:scale-95 ${isTop ? 'pointer-events-auto' : 'pointer-events-none'}`}
+          aria-label={isLiked ? 'Unlike photograph' : 'Like photograph'}
+          tabIndex={isTop ? 0 : -1}
+          className={`transition-transform hover:scale-110 active:scale-95 ${isTop ? 'pointer-events-auto' : 'pointer-events-none'}`}
         >
           <Heart
+            aria-hidden="true"
             className={`h-8 w-8 transition-colors duration-300 ${isLiked ? 'fill-red-500 text-red-500' : 'text-white/80 hover:text-white'}`}
           />
         </button>

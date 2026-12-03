@@ -306,6 +306,8 @@ export default function InquiryForm({
   const [form, setForm] = useState(EMPTY_FORM);
   const [phoneCode, setPhoneCode] = useState('+63');
   const [phoneNumber, setPhoneNumber] = useState('');
+  /** Honeypot: hidden from people, so only automated posts fill it (the server refuses them). */
+  const [website, setWebsite] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -624,6 +626,7 @@ export default function InquiryForm({
           phoneNumber: `${phoneCode} ${phoneNumber}`.trim(),
           eventInterest: form.subject,
           sourcePage: 'contact_us',
+          website,
         }),
       });
 
@@ -884,6 +887,18 @@ export default function InquiryForm({
             />
           </div>
           <FieldError id="contact-message-body-error" message={fieldErrors.message} />
+        </div>
+
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="contact-website">Website</label>
+          <input
+            id="contact-website"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+          />
         </div>
 
         {/* Submit Row */}

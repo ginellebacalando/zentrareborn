@@ -199,16 +199,33 @@ test(
         bookingId: created.id,
         sourceInquiryId: 'test-business-inquiry',
       });
+      // The inquiry has its answer now (IAS ID-392): it leaves the waiting count, its history
+      // names the booking, and converting it a second time is refused.
+      const handled = await prisma.inquiry.findUniqueOrThrow({
+        where: { id: 'test-business-inquiry' },
+        include: { activity: true },
+      });
+      assert.equal(handled.status, 'ANSWERED');
+      assert.ok(handled.answeredAt);
+      assert.ok(handled.activity.some((entry) => entry.action === 'converted'));
+      await assert.rejects(
+        adminMutate(
+          { op: 'create-booking', booking: input, sourceInquiryId: 'test-business-inquiry' },
+          actor,
+        ),
+        /already became booking request ZION-/,
+      );
+      assert.equal(await prisma.adminBooking.count(), 1);
       const alerts = await adminRead('notifications', new URLSearchParams(), actor);
       assert.ok('notifications' in alerts && alerts.notifications);
       assert.deepEqual(
         alerts.notifications.map((notice) => notice.id),
-        ['pending-bookings', 'new-inquiries'],
+        ['pending-bookings'],
       );
       assert.ok(alerts.notifications.every((notice) => notice.href.startsWith('/admin/')));
-      // Before this admin opens Messages, its number shows every inquiry that waits.
+      // Messages counts only the inquiries that still wait for a response.
       assert.ok('newMessages' in alerts);
-      assert.equal(alerts.newMessages, 1);
+      assert.equal(alerts.newMessages, 0);
       const insights = await adminRead('analytics', new URLSearchParams(), actor);
       assert.ok('analytics' in insights);
       assert.deepEqual(insights.analytics, {
@@ -236,8 +253,10 @@ test(
           actor,
         );
       };
-      // Booking automation: approval needs no contact verification and holds the date until a
-      // payment deadline, never later than the event start (docs/booking-automation.md).
+      // A person approves only a verified contact (IAS ID-394); approval then holds the date
+      // until a payment deadline, never later than the event start (docs/booking-automation.md).
+      await assert.rejects(action('APPROVE'), /contact as verified/);
+      await action('VERIFY');
       await action('APPROVE');
       const reviewedAlerts = await adminRead('notifications', new URLSearchParams(), actor);
       assert.ok('notifications' in reviewedAlerts && reviewedAlerts.notifications);
@@ -376,6 +395,17 @@ test(
         { op: 'create-booking', booking: { ...input, email: 'clash@example.test' } },
         actor,
       )) as { id: string };
+      const unverified = await prisma.adminBooking.findUniqueOrThrow({ where: { id: clash.id } });
+      await adminMutate(
+        {
+          op: 'booking-action',
+          id: clash.id,
+          revision: unverified.revision,
+          action: 'VERIFY',
+          reason: 'Verified by staff telephone call.',
+        },
+        actor,
+      );
       const clashRow = await prisma.adminBooking.findUniqueOrThrow({ where: { id: clash.id } });
       await assert.rejects(
         adminMutate(

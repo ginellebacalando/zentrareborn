@@ -38,18 +38,22 @@ export default function PoliciesClient() {
             <span className="mb-6 inline-block text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">
               Important Guidelines
             </span>
-            <h2 className="mt-2 font-serif text-4xl text-ink md:text-5xl">
+            <h1 className="mt-2 font-serif text-4xl text-ink md:text-5xl">
               Event &amp; Venue Policies
-            </h2>
+            </h1>
           </FadeIn>
 
           {/* Search Bar */}
           <FadeIn direction="up" delay={80} className="mb-14 w-full max-w-4xl">
             <div className="flex w-full flex-col gap-3 rounded-full border border-zion-accent/30 bg-surface p-2.5 shadow-[0_8px_30px_color-mix(in_srgb,var(--palette-night)_4%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:border-zion-accent/50 focus-within:border-zion-accent/65 md:flex-row">
               <label className="relative flex-1">
-                <Search className="pointer-events-none absolute top-3.5 left-6 h-5 w-5 text-ink/50" />
+                <Search
+                  className="pointer-events-none absolute top-3.5 left-6 h-5 w-5 text-ink/50"
+                  aria-hidden="true"
+                />
                 <input
                   type="text"
+                  aria-label="Search the event policies"
                   placeholder="Search policies..."
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -98,7 +102,7 @@ export default function PoliciesClient() {
                           <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-ink transition-transform duration-300 group-hover:translate-x-0.5">
                             {policy.categoryName}
                           </p>
-                          <h3
+                          <h2
                             className={`font-serif text-xl transition-colors duration-300 md:text-2xl ${
                               isOpen
                                 ? 'text-accent-ink'
@@ -106,7 +110,7 @@ export default function PoliciesClient() {
                             }`}
                           >
                             {policy.title}
-                          </h3>
+                          </h2>
                         </div>
                         <div
                           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ease-out motion-reduce:transition-none ${

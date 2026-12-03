@@ -1,46 +1,33 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { homeHeroSlides } from '@/config/home';
-import { useReducedMotion } from '@/components/shared/useReducedMotion';
 import { ButtonAnchor } from '@/components/shared/Button';
 import styles from './HeroSection.module.css';
 
 /**
  * Figma home hero: a full-width photo carousel with a centered headline and an outlined CTA.
- * The slides advance on their own, pausing while the pointer or keyboard focus is inside and
- * staying still under reduced motion. At the group's request (QA, 26 November 2026) there is no
- * pause button; docs/design-change-log.md records this exception to WCAG 2.2.2.
+ * The slides change only when a visitor uses the arrows, the dots or a swipe, so nothing moves on
+ * its own and no pause control is needed (WCAG 2.2.2). The group chose this over a pause button
+ * on 3 December 2026 (IAS ID-017); docs/design-change-log.md records it.
  */
-const SLIDE_INTERVAL_MS = 7000;
 const SWIPE_THRESHOLD_PX = 40;
 
 export default function HeroSection() {
   const slides = homeHeroSlides;
-  const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
-  const [interacting, setInteracting] = useState(false);
   const [announce, setAnnounce] = useState(false);
   const pointerStart = useRef<number | null>(null);
-  const autoplay = !reducedMotion && !interacting;
 
   const goTo = useCallback(
-    (index: number, fromUser = true) => {
+    (index: number) => {
       setActive((index + slides.length) % slides.length);
-      if (fromUser) setAnnounce(true);
+      setAnnounce(true);
     },
     [slides.length],
   );
-
-  useEffect(() => {
-    if (!autoplay) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') goTo(active + 1, false);
-    }, SLIDE_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [active, autoplay, goTo]);
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     pointerStart.current = event.clientX;
@@ -57,17 +44,12 @@ export default function HeroSection() {
       className={styles.hero}
       aria-roledescription="carousel"
       aria-label="Zion Events Place highlights"
-      onMouseEnter={() => setInteracting(true)}
-      onMouseLeave={() => setInteracting(false)}
-      onFocus={() => setInteracting(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
-      }}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
     >
       <h1 className="sr-only">Zion Events Place, an events venue in San Pedro, Laguna</h1>
-      <div className={styles.track} aria-live={announce && !autoplay ? 'polite' : 'off'}>
+      {/* A slide the visitor chose is announced; the first one is not read out on load. */}
+      <div className={styles.track} aria-live={announce ? 'polite' : 'off'}>
         {slides.map((slide, index) => {
           const isActive = index === active;
           return (

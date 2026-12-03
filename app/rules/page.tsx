@@ -3,8 +3,10 @@ import PublicSubpageShell from '@/components/client/PublicSubpageShell';
 import StructuredContentRenderer from '@/components/public-content/StructuredContentRenderer';
 import { listPublishedContent } from '@/services/public-content/content.service';
 import RulesFallback from './_components/RulesFallback';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
 export const dynamic = 'force-dynamic';
+export const metadata = publicPageMetadata('rules');
 
 export default async function RulesPage() {
   const items = await listPublishedContent(ContentType.RULES);
@@ -12,6 +14,7 @@ export default async function RulesPage() {
 
   return (
     <PublicSubpageShell heroKey="rules">
+      <h1 className="sr-only">House Rules</h1>
       <section className="mx-auto w-full max-w-5xl px-6 py-16 md:py-24">
         {items.map((item) => (
           <StructuredContentRenderer

@@ -8,14 +8,11 @@ import FacilitiesShowcase, {
 import { publicPageHeroes } from '@/config/public-page-heroes';
 import { listPublishedContent } from '@/services/public-content/content.service';
 import FacilitiesFallback from './_components/FacilitiesFallback';
+import { publicPageMetadata } from '@/lib/page-metadata';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Facilities | Zion Events Place',
-  description:
-    'Explore the indoor and outdoor event spaces available at Zion Events Place in San Pedro, Laguna.',
-};
+export const metadata: Metadata = publicPageMetadata('facilities');
 
 function recordValue(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
