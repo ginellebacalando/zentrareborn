@@ -1,5 +1,40 @@
 # Design change log
 
+## 3 December 2026 — Social media links, and Zeni's greeting clears the footer
+
+User task: the Facebook, Instagram and TikTok icons should open Zion's own accounts and work when
+clicked (they opened the sites' home pages).
+
+- **Links** (`config/brand.ts`): Facebook `https://www.facebook.com/ZionEventsPlace`, Instagram
+  `https://www.instagram.com/zioneventsplace/`, TikTok `https://www.tiktok.com/@zioneventsvenue`.
+  The footer and the Contact page read them from `BRAND.social` through
+  `components/layout/SocialLinks.tsx` (unchanged: a new tab, `noopener noreferrer`, names such as
+  "Visit Zion on Facebook (opens in a new tab)").
+- **Zeni's greeting** (`components/chatbot/ChatLauncher.tsx`, `docs/chatbot.md`): from about 1440 px
+  wide, the once-per-visit greeting sat over the footer's three icons for its 15 seconds, and
+  longer while the pointer rested on it, which reaching for an icon does; a click there opened
+  nothing. The greeting is now skipped while a page footer is on screen and goes away for good when
+  one scrolls into view; keyboard focus inside it moves to the launcher. Its look, timing and copy
+  are unchanged.
+- **Checks (local preview, headless Edge)**: each address opened Zion's account in the built-in
+  browser (Facebook "Zion Events Place", verified; Instagram @zioneventsplace; TikTok
+  @zioneventsvenue). The footer and Contact icons point to the three addresses with
+  `target="_blank"`, measure 44 × 44 px and show a solid 3 px outline when reached with Tab. Before
+  the fix, the greeting covered all three footer icons at 1440 × 900 and the clicks opened nothing.
+  After it, real mouse clicks opened the right address in a new tab and left the page in place: the
+  footer at 1440 × 900, 1536 × 864 and 320 × 720 (touch), and the Contact page at 1440 × 900 and
+  320 × 720. The greeting still appeared about 2 s after the home page loaded and was gone once the
+  footer was in view; with focus on its close button, focus moved to the launcher and stayed
+  visible. In a 2600 px tall window, where the Find my payment page's footer is on screen at load,
+  the greeting never appeared (sampled every 100 ms for 5 s); on the Contact page it did. No page
+  errors and no sideways scroll at 320 px. `npm run verify` stops at its first step on four
+  untracked OWASP ZAP files in the project root that this change did not make (one HTML report
+  does not parse); every step was run with the format check limited to the tracked files, and all
+  passed: formatting, 59 design checks, client boundary, hygiene, types, 194 tests, lint with no
+  warnings and the production build.
+- **Not checked**: the live site (not deployed yet), Safari and Firefox, real phones, a screen
+  reader, 200% text.
+
 ## 28 November 2026 (night) — Packages menu, the Archive's glide, the sign-in page, alerts in the tab
 
 User task: the Packages dropdown looked oversized and unlike the menu; it should match the

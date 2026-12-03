@@ -20,15 +20,26 @@ type ChatLauncherProps = {
   onOpen: () => void;
 };
 
+/** True while a page footer is on screen, where the greeting would cover its links. */
+function footerInView() {
+  return [...document.querySelectorAll('footer')].some((footer) => {
+    const box = footer.getBoundingClientRect();
+    return box.height > 0 && box.top < window.innerHeight && box.bottom > 0;
+  });
+}
+
 /**
  * A plain deep-green circle with the serif "Z" monogram, and once per visit a short greeting
  * beside it ("Hi, I'm Zeni! Need something? Message us here.") that opens the chat. The greeting
- * never takes focus and is not announced; the button keeps its own accessible name.
+ * never takes focus and is not announced; the button keeps its own accessible name. On wide screens
+ * the greeting sits over the footer's social links, so it is skipped while a footer is on screen
+ * and steps aside for good when one scrolls into view.
  */
 export function ChatLauncher({ buttonRef, ready, open, onOpen }: ChatLauncherProps) {
   const [greeting, setGreeting] = useState(false);
   /** The pointer or keyboard is on the greeting, so it stays until they leave. */
   const engaged = useRef(false);
+  const greetingRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!ready) return;
@@ -40,7 +51,9 @@ export function ChatLauncher({ buttonRef, ready, open, onOpen }: ChatLauncherPro
       seen = true;
     }
     if (seen) return;
-    const show = window.setTimeout(() => setGreeting(true), GREETING_DELAY_MS);
+    const show = window.setTimeout(() => {
+      if (!footerInView()) setGreeting(true);
+    }, GREETING_DELAY_MS);
     return () => window.clearTimeout(show);
   }, [ready]);
 
@@ -54,8 +67,18 @@ export function ChatLauncher({ buttonRef, ready, open, onOpen }: ChatLauncherPro
       }, delay);
     };
     hideLater(GREETING_VISIBLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [greeting]);
+    const footerWatch = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      // The keyboard continues from the chat button, as when the greeting is closed.
+      if (greetingRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
+      setGreeting(false);
+    });
+    document.querySelectorAll('footer').forEach((footer) => footerWatch.observe(footer));
+    return () => {
+      window.clearTimeout(timer);
+      footerWatch.disconnect();
+    };
+  }, [greeting, buttonRef]);
 
   const openChat = () => {
     setGreeting(false);
@@ -66,6 +89,7 @@ export function ChatLauncher({ buttonRef, ready, open, onOpen }: ChatLauncherPro
     <div className={styles.dock}>
       {greeting && !open && (
         <div
+          ref={greetingRef}
           className={styles.greeting}
           onPointerEnter={() => {
             engaged.current = true;

@@ -40,9 +40,21 @@ export const BRAND = {
     directionsUrl: `https://www.google.com/maps/search/?api=1&query=${MAPS_QUERY}`,
   },
   social: [
-    { label: 'Facebook', handle: 'Facebook', href: 'https://www.facebook.com/' },
-    { label: 'Instagram', handle: 'Instagram', href: 'https://www.instagram.com/' },
-    { label: 'TikTok', handle: 'TikTok', href: 'https://www.tiktok.com/' },
+    {
+      label: 'Facebook',
+      handle: 'ZionEventsPlace',
+      href: 'https://www.facebook.com/ZionEventsPlace',
+    },
+    {
+      label: 'Instagram',
+      handle: '@zioneventsplace',
+      href: 'https://www.instagram.com/zioneventsplace/',
+    },
+    {
+      label: 'TikTok',
+      handle: '@zioneventsvenue',
+      href: 'https://www.tiktok.com/@zioneventsvenue',
+    },
   ],
   directions: [
     "When coming up from United Bayanihan, don't go straight. Turn at the San Pedro Transport Cooperative / Former HBC Jeepney Terminal and continue toward R. Berroya Street.",
